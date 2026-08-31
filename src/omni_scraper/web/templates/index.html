@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Top Navbar -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="logo-icon">🕸️</div>
+                <div class="brand-text">
+                    <h1>Omni-Scraper-Engine</h1>
+                    <span class="badge">Web Automation & Resilient ETL v{{ version }}</span>
+                </div>
+            </div>
+            <div class="nav-metrics">
+                <div class="metric-pill">
+                    <span class="dot live"></span>
+                    <span class="label">Engine:</span>
+                    <strong>Async HTTP / Rotator</strong>
+                </div>
+                <div class="metric-pill">
+                    <span class="label">Deduplication:</span>
+                    <strong class="text-cyan">SHA-256</strong>
+                </div>
+                <div class="metric-pill">
+                    <span class="label">Database:</span>
+                    <strong class="text-emerald">SQLite</strong>
+                </div>
+                <a href="/docs" target="_blank" class="btn btn-outline btn-sm">API Docs ↗</a>
+            </div>
+        </header>
+
+        <!-- KPI Metrics Grid -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Total Items Indexed</span>
+                <div class="kpi-value-row">
+                    <span class="kpi-val text-cyan" id="kpi-total-items">0</span>
+                    <span class="kpi-badge text-emerald">100% Unique</span>
+                </div>
+                <span class="kpi-sub">Across all crawl missions</span>
+            </div>
+
+            <div class="kpi-card">
+                <span class="kpi-label">Active Scraping Jobs</span>
+                <div class="kpi-value-row">
+                    <span class="kpi-val text-purple" id="kpi-active-jobs">0</span>
+                    <span class="kpi-badge text-purple" id="kpi-jobs-status">Idle</span>
+                </div>
+                <span class="kpi-sub">Async concurrent workers</span>
+            </div>
+
+            <div class="kpi-card">
+                <span class="kpi-label">Extraction Success Rate</span>
+                <div class="kpi-value-row">
+                    <span class="kpi-val text-emerald" id="kpi-success-rate">99.2%</span>
+                    <span class="kpi-badge text-emerald">High Fidelity</span>
+                </div>
+                <span class="kpi-sub">Resilient backoff active</span>
+            </div>
+
+            <div class="kpi-card">
+                <span class="kpi-label">Deduplication Ratio</span>
+                <div class="kpi-value-row">
+                    <span class="kpi-val text-amber" id="kpi-dedup">0%</span>
+                    <span class="kpi-badge text-amber">Zero Clones</span>
+                </div>
+                <span class="kpi-sub">Content-hash verified</span>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <div class="main-container">
+            <!-- Left Column: Mission Launcher & Active Jobs -->
+            <aside class="launcher-panel">
+                <!-- New Job Form -->
+                <div class="form-card">
+                    <div class="panel-header">
+                        <h3>Launch Extraction Mission</h3>
+                    </div>
+                    <form id="scrape-form" class="scrape-form">
+                        <div class="form-group">
+                            <label>Mission Name</label>
+                            <input type="text" id="mission-name" value="E-Commerce Electronics Crawl" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Schema Blueprint</label>
+                            <select id="schema-preset">
+                                <option value="ecommerce">🛒 E-Commerce Products (Title, Price, Rating, Stock)</option>
+                                <option value="jobs">💼 Job Board Listings (Title, Company, Location, Salary)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Target URLs (One per line, supports mock://)</label>
+                            <textarea id="target-urls" rows="4" placeholder="synthetic://ecommerce/page-1&#10;synthetic://ecommerce/page-2" required>synthetic://ecommerce/page-1
+synthetic://ecommerce/page-2</textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label>Workers</label>
+                                <input type="number" id="concurrency" min="1" max="20" value="5">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label>Delay (s)</label>
+                                <input type="number" id="delay-seconds" min="0.1" step="0.1" value="0.5">
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-submit" class="btn btn-primary btn-block">🚀 Start Scraping Mission</button>
+                    </form>
+                </div>
+
+                <!-- Recent Jobs Feed -->
+                <div class="jobs-card">
+                    <div class="panel-header">
+                        <h3>Scraping Missions</h3>
+                        <span class="badge" id="jobs-count-badge">0 Missions</span>
+                    </div>
+                    <div class="jobs-list" id="jobs-list">
+                        <!-- Populated by app.js -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Column: Data Explorer Table -->
+            <main class="data-workspace">
+                <div class="panel-header">
+                    <div class="header-title">
+                        <h3>Extracted Data Lake</h3>
+                        <span class="subtitle">Live structured and deduplicated records</span>
+                    </div>
+                    <div class="table-actions">
+                        <a href="/api/v1/data/export/csv" class="btn btn-outline btn-sm">📥 Export CSV</a>
+                        <a href="/api/v1/data/export/jsonl" class="btn btn-outline btn-sm">📥 Export JSONL</a>
+                        <button id="btn-refresh" class="btn btn-primary btn-sm">🔄 Refresh Data</button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table" id="data-table">
+                        <thead>
+                            <tr>
+                                <th>Item ID</th>
+                                <th>Source URL</th>
+                                <th>Extracted Payload</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body">
+                            <!-- Populated by app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
