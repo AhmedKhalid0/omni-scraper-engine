@@ -16,6 +16,13 @@
 
 </div>
 
+## 📸 Visual Showcase
+
+### Enterprise Scraping Control Center & High-Throughput REST API
+| Real-Time Mission Launcher, Proxy Telemetry & Extracted Data Lake | FastAPI Interactive Swagger API Documentation |
+| :---: | :---: |
+| ![Scraper Dashboard](docs/assets/01_scraper_control_center.png) | ![REST API Docs](docs/assets/02_rest_api.png) |
+
 ---
 
 ## 🌟 Key Features
